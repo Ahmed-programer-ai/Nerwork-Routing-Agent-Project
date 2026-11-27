@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Routing Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <div><strong>NetRoute</strong><span>AI Control Plane</span></div>
+    </div>
+    <nav id="main-nav">
+      <button class="nav-item active" data-page="dashboard"><span class="nav-icon">&#9638;</span><span>Dashboard</span></button>
+      <button class="nav-item" data-page="topology"><span class="nav-icon">&#9671;</span><span>Topology</span></button>
+      <button class="nav-item" data-page="control"><span class="nav-icon">&#9881;</span><span>Control Center</span></button>
+      <button class="nav-item" data-page="agents"><span class="nav-icon">&#10227;</span><span>AI Agents</span></button>
+      <button class="nav-item" data-page="analytics"><span class="nav-icon">&#9651;</span><span>Analytics</span></button>
+      <button class="nav-item" data-page="comparison"><span class="nav-icon">&#8644;</span><span>Comparison</span></button>
+      <button class="nav-item" data-page="experiments"><span class="nav-icon">&#9783;</span><span>Experiments</span></button>
+    </nav>
+    <div class="system-state"><span class="pulse"></span><div><small>System Status</small><strong id="system-status">Idle</strong></div></div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p id="breadcrumb">Operations / Dashboard</p>
+        <h1 id="page-title">Network Overview</h1>
+      </div>
+      <div class="top-actions">
+        <span class="live-indicator" id="live-indicator"><i></i> Live</span>
+        <button class="icon-button" id="theme-button" title="Appearance">&#9728;</button>
+        <div class="avatar">OA</div>
+      </div>
+    </header>
+
+    <section id="dashboard" class="page active">
+      <div class="kpi-grid">
+        <article class="kpi card"><div class="kpi-icon cyan">&#9638;</div><div><p>Total Nodes</p><strong id="kpi-nodes">12</strong><small>Routers online</small></div></article>
+        <article class="kpi card"><div class="kpi-icon blue">&#8644;</div><div><p>Active Links</p><strong id="kpi-links">0</strong><small id="kpi-link-status">All operational</small></div></article>
+        <article class="kpi card"><div class="kpi-icon purple">&#9650;</div><div><p>Packets Sent</p><strong id="kpi-packets">0</strong><small id="kpi-delivered">0 delivered</small></div></article>
+        <article class="kpi card"><div class="kpi-icon green">&#10003;</div><div><p>Delivery Ratio</p><strong id="kpi-pdr">0%</strong><small id="kpi-loss">0% packet loss</small></div></article>
+        <article class="kpi card"><div class="kpi-icon orange">&#9201;</div><div><p>Avg. Latency</p><strong id="kpi-latency">0 ms</strong><small>End-to-end</small></div></article>
+        <article class="kpi card"><div class="kpi-icon cyan">&#8649;</div><div><p>Throughput</p><strong id="kpi-throughput">0 pkt/s</strong><small>Network rate</small></div></article>
+        <article class="kpi card"><div class="kpi-icon red">&#9888;</div><div><p>Loss Rate</p><strong id="kpi-loss-big">0%</strong><small>Dropped packets</small></div></article>
+        <article class="kpi card"><div class="kpi-icon purple">&#9673;</div><div><p>Congestion</p><strong id="kpi-congestion">0%</strong><small id="kpi-congestion-label">Nominal</small></div></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="card chart-card traffic-card">
+          <div class="card-header"><div><p>Live Traffic</p><span>Packets per simulation tick</span></div><div class="legend"><i class="cyan-dot"></i>Throughput</div></div>
+          <canvas id="traffic-chart"></canvas>
+        </article>
+        <article class="card chart-card">
+          <div class="card-header"><div><p>Latency Monitor</p><span>End-to-end delay</span></div><strong class="status-pill" id="latency-status">Stable</strong></div>
+          <canvas id="latency-chart"></canvas>
+        </article>
+        <article class="card chart-card">
+          <div class="card-header"><div><p>Packet Delivery</p><span>Delivered vs dropped</span></div></div>
+          <canvas id="delivery-chart"></canvas>
+        </article>
+        <article class="card events-card">
+          <div class="card-header"><div><p>Recent Network Events</p><span>Live operational log</span></div></div>
+          <div id="events-list" class="events-list"></div>
+        </article>
+      </div>
+
+      <article class="card status-strip">
+        <div><span class="status-orb"></span><div><small>Simulation Status</small><strong id="simulation-status">Ready</strong></div></div>
+        <div><small>Active Agents</small><strong id="active-agents">12</strong></div>
+        <div><small>Current Scenario</small><strong id="current-scenario">Normal Traffic</strong></div>
+        <div><small>Simulation Tick</small><strong id="dashboard-tick">0</strong></div>
+      </article>
+    </section>
+
+    <section id="topology" class="page">
+      <div class="topology-layout">
+        <article class="card topology-panel">
+          <div class="card-header">
+            <div><p>Network Topology</p><span>Interactive routing graph</span></div>
+            <div class="toolbar">
+              <button class="secondary-button" id="add-node">+ Add Node</button>
+              <button class="secondary-button" id="add-link">Connect Nodes</button>
+            </div>
+          </div>
+          <div class="topology-canvas" id="topology-canvas">
+            <svg id="network-svg"></svg>
+            <div class="canvas-legend"><span><i class="healthy"></i>Healthy</span><span><i class="high-load"></i>High Load</span><span><i class="congested"></i>Congested</span><span><i class="failed"></i>Failed</span></div>
+          </div>
+        </article>
+        <aside class="card inspector">
+          <div class="card-header"><div><p>Router Inspector</p><span id="inspector-subtitle">Select a router</span></div></div>
+          <div id="router-details" class="router-details">
+            <div class="empty-state"><div>&#9671;</div><p>Select a router node to inspect its state.</p></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="control" class="page">
+      <div class="control-layout">
+        <article class="card control-panel">
+          <div class="card-header"><div><p>Simulation Control</p><span>Configure and manage the runtime</span></div><span class="status-pill" id="control-status">Ready</span></div>
+          <div class="control-actions">
+            <button class="primary-button" id="start-sim"><span>&#9654;</span> Start</button>
+            <button class="secondary-button" id="pause-sim"><span>&#10074;&#10074;</span> Pause</button>
+            <button class="secondary-button" id="resume-sim"><span>&#9654;</span> Resume</button>
+            <button class="danger-button" id="stop-sim"><span>&#9632;</span> Stop</button>
+            <button class="secondary-button" id="reset-sim"><span>&#8634;</span> Reset</button>
+          </div>
+          <div class="form-grid">
+            <label>Simulation Scenario
+              <select id="scenario">
+                <option value="normal">Normal Network Traffic</option>
+                <option value="high_traffic">High Traffic</option>
+                <option value="congestion">Network Congestion</option>
+                <option value="random_failure">Random Link Failure</option>
+                <option value="multiple_failures">Multiple Link Failures</option>
+                <option value="dynamic">Dynamic Network Changes</option>
+              </select>
+            </label>
+            <label>Simulation Speed <output id="speed-output">1.0x</output>
+              <input id="speed" type="range" min="0.25" max="5" step="0.25" value="1">
+            </label>
+            <label>Number of Packets
+              <input id="packets" type="number" min="1" max="10000" value="500">
+            </label>
+            <label>Number of Nodes
+              <input id="node-count" type="number" min="2" max="40" value="12">
+            </label>
+            <label>Traffic Intensity <output id="traffic-output">60%</output>
+              <input id="traffic" type="range" min="0" max="1" step="0.05" value="0.6">
+            </label>
+            <label>Congestion Level <output id="congestion-output">35%</output>
+              <input id="congestion" type="range" min="0" max="1" step="0.05" value="0.35">
+            </label>
+          </div>
+        </article>
+        <article class="card endpoints-panel">
+          <div class="card-header"><div><p>Routing Endpoints</p><span>Set the packet route</span></div></div>
+          <div class="endpoint-controls">
+            <label>Source Node<select id="source-node"></select></label>
+            <div class="route-arrow">&#8594;</div>
+            <label>Destination Node<select id="destination-node"></select></label>
+            <button class="primary-button" id="apply-endpoints">Apply Route</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="agents" class="page">
+      <article class="card">
+        <div class="card-header"><div><p>Router Agent Monitor</p><span>Decision state and learning tables</span></div><button class="secondary-button" id="refresh-agents">&#8635; Refresh</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Agent</th><th>Node</th><th>State</th><th>Next Hop</th><th>Utility</th><th>Queue</th><th>Packets</th><th>Pheromone</th></tr></thead><tbody id="agents-table"></tbody></table></div>
+      </article>
+      <article class="card decision-log-card">
+        <div class="card-header"><div><p>Agent Decision Log</p><span>Most recent routing choices</span></div></div>
+        <div id="decision-log" class="decision-log"></div>
+      </article>
+    </section>
+
+    <section id="analytics" class="page">
+      <div class="analytics-grid">
+        <article class="card metric-card"><small>Average End-to-End Latency</small><strong id="analytics-latency">0 ms</strong></article>
+        <article class="card metric-card"><small>Network Throughput</small><strong id="analytics-throughput">0 pkt/s</strong></article>
+        <article class="card metric-card"><small>Packet Delivery Ratio</small><strong id="analytics-pdr">0%</strong></article>
+        <article class="card metric-card"><small>Packet Loss Rate</small><strong id="analytics-loss">0%</strong></article>
+        <article class="card metric-card"><small>Jitter</small><strong id="analytics-jitter">0 ms</strong></article>
+        <article class="card metric-card"><small>Congestion Rate</small><strong id="analytics-congestion">0%</strong></article>
+        <article class="card metric-card"><small>Routing Convergence</small><strong id="analytics-convergence">Pending</strong></article>
+        <article class="card metric-card"><small>Control Overhead</small><strong id="analytics-overhead">0%</strong></article>
+      </div>
+      <article class="card chart-card analytics-chart"><div class="card-header"><div><p>Performance Timeline</p><span>Aggregated live metrics</span></div></div><canvas id="analytics-chart"></canvas></article>
+      <div class="export-actions"><button class="secondary-button" id="export-csv">Export CSV</button><button class="primary-button" id="export-json">Export JSON</button></div>
+    </section>
+
+    <section id="comparison" class="page">
+      <article class="card chart-card comparison-chart"><div class="card-header"><div><p>Adaptive AI vs. Static Routing</p><span>Equal network conditions</span></div></div><canvas id="comparison-chart"></canvas></article>
+      <article class="card">
+        <div class="card-header"><div><p>Algorithm Comparison</p><span>Smart routing against shortest-path baseline</span></div></div>
+        <div class="table-wrap"><table><thead><tr><th>Metric</th><th>AI Adaptive Routing</th><th>Static Shortest Path</th></tr></thead><tbody id="comparison-table"></tbody></table></div>
+      </article>
+    </section>
+
+    <section id="experiments" class="page">
+      <article class="card">
+        <div class="card-header"><div><p>Historical Experiments</p><span>Stored local simulation sessions</span></div><button class="primary-button" id="save-experiment">Save Experiment</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Scenario</th><th>Created</th><th>PDR</th><th>Latency</th><th>Actions</th></tr></thead><tbody id="experiments-table"></tbody></table></div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal" id="link-modal" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="card-header"><div><p>Create Network Link</p><span>Configure link characteristics</span></div><button class="icon-button modal-close">&times;</button></div>
+      <div class="form-grid">
+        <label>Source<select id="link-source"></select></label>
+        <label>Target<select id="link-target"></select></label>
+        <label>Bandwidth (Mbps)<input id="link-bandwidth" type="number" value="500" min="1"></label>
+        <label>Latency (ms)<input id="link-latency" type="number" value="10" min="0.1"></label>
+        <label>Packet Loss<input id="link-loss" type="number" value="0.02" min="0" max="1" step="0.01"></label>
+      </div>
+      <button class="primary-button modal-submit" id="create-link-submit">Create Link</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/assets/js/app.js"></script>
+</body>
+</html>
