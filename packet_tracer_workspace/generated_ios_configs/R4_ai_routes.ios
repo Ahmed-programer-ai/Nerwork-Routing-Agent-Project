@@ -1,0 +1,10 @@
+! --- AI Swarm Agent Optimal Routes for R4 ---
+enable
+configure terminal
+ip route 192.168.1.0 255.255.255.0 10.0.24.1 1
+ip route 192.168.2.0 255.255.255.0 10.0.24.1 1
+ip route 192.168.3.0 255.255.255.0 10.0.24.1 1
+ip route 192.168.5.0 255.255.255.0 10.0.45.2 1
+ip route 192.168.6.0 255.255.255.0 10.0.46.2 1
+end
+write memory

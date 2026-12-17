@@ -1,0 +1,5 @@
+physics,algorithm,latency_ms,pdr_%,throughput_pkt_per_tick
+fair,AI hybrid,45.30 +- 2.74,87.65 +- 1.15,2.60 +- 0.03
+fair,OSPF,46.23 +- 3.91,88.05 +- 1.15,2.62 +- 0.03
+legacy_unfair,AI hybrid,44.91 +- 2.77,90.67 +- 1.08,2.69 +- 0.03
+legacy_unfair,OSPF,123.04 +- 12.74,69.19 +- 0.80,2.06 +- 0.02

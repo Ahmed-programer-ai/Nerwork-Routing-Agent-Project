@@ -1,0 +1,10 @@
+! --- AI Swarm Agent Optimal Routes for R2 ---
+enable
+configure terminal
+ip route 192.168.1.0 255.255.255.0 10.0.12.1 1
+ip route 192.168.3.0 255.255.255.0 10.0.23.2 1
+ip route 192.168.4.0 255.255.255.0 10.0.24.2 1
+ip route 192.168.5.0 255.255.255.0 10.0.25.2 1
+ip route 192.168.6.0 255.255.255.0 10.0.24.2 1
+end
+write memory

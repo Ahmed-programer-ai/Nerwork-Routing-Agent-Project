@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Network Routing Agent — SimPy & Cisco Packet Tracer Bridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="/assets/css/styles.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <div><strong>NetRoute AI</strong><span>SimPy + Cisco Bridge</span></div>
+    </div>
+    <nav id="main-nav">
+      <button class="nav-item active" data-page="dashboard"><span class="nav-icon">&#9638;</span><span>Dashboard</span></button>
+      <button class="nav-item" data-page="topology"><span class="nav-icon">&#9671;</span><span>Live Topology</span></button>
+      <button class="nav-item" data-page="bridge"><span class="nav-icon">&#9901;</span><span>Packet Tracer</span></button>
+      <button class="nav-item" data-page="control"><span class="nav-icon">&#9881;</span><span>Control &amp; Utility</span></button>
+      <button class="nav-item" data-page="agents"><span class="nav-icon">&#10227;</span><span>Swarm Agents</span></button>
+      <button class="nav-item" data-page="analytics"><span class="nav-icon">&#9651;</span><span>Analytics</span></button>
+      <button class="nav-item" data-page="comparison"><span class="nav-icon">&#8644;</span><span>AI vs. OSPF</span></button>
+      <button class="nav-item" data-page="experiments"><span class="nav-icon">&#9783;</span><span>Experiments</span></button>
+    </nav>
+    <div class="system-state">
+      <span class="pulse" id="sidebar-pulse"></span>
+      <div>
+        <small>Engine Status</small>
+        <strong id="system-status">SimPy Ready</strong>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p id="breadcrumb">Operations / Dashboard</p>
+        <h1 id="page-title">Network Overview</h1>
+      </div>
+      <div class="top-actions">
+        <span class="live-indicator" id="bridge-indicator" title="External Application Bridge Status"><i id="bridge-dot"></i> <span id="bridge-label">PT Bridge: Standby</span></span>
+        <span class="live-indicator" id="live-indicator"><i></i> Live WS</span>
+        <button class="icon-button" id="theme-button" title="Appearance">&#9728;</button>
+        <div class="avatar">AI</div>
+      </div>
+    </header>
+
+    <section id="dashboard" class="page active">
+      <div class="kpi-grid">
+        <article class="kpi card"><div class="kpi-icon cyan">&#9638;</div><div><p>Total Routers</p><strong id="kpi-nodes">12</strong><small id="kpi-node-health">All routers active</small></div></article>
+        <article class="kpi card"><div class="kpi-icon blue">&#8644;</div><div><p>Active Links</p><strong id="kpi-links">0</strong><small id="kpi-link-status">All operational</small></div></article>
+        <article class="kpi card"><div class="kpi-icon purple">&#9650;</div><div><p>Packets Sent</p><strong id="kpi-packets">0</strong><small id="kpi-delivered">0 delivered</small></div></article>
+        <article class="kpi card"><div class="kpi-icon green">&#10003;</div><div><p>Delivery Ratio</p><strong id="kpi-pdr">0%</strong><small id="kpi-loss">0% packet loss</small></div></article>
+        <article class="kpi card"><div class="kpi-icon orange">&#9201;</div><div><p>Avg. Latency</p><strong id="kpi-latency">0 ms</strong><small>True hop + queue delay</small></div></article>
+        <article class="kpi card"><div class="kpi-icon cyan">&#8649;</div><div><p>Throughput</p><strong id="kpi-throughput">0 pkt/tick</strong><small>Delivered rate</small></div></article>
+        <article class="kpi card"><div class="kpi-icon red">&#9888;</div><div><p>Loss Rate</p><strong id="kpi-loss-big">0%</strong><small>RED + link drops</small></div></article>
+        <article class="kpi card"><div class="kpi-icon purple">&#9673;</div><div><p>Buffer Congestion</p><strong id="kpi-congestion">0%</strong><small id="kpi-congestion-label">Nominal</small></div></article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="card chart-card traffic-card">
+          <div class="card-header"><div><p>Live Throughput</p><span>Delivered packets per SimPy step</span></div><div class="legend"><i class="cyan-dot"></i>Throughput</div></div>
+          <canvas id="traffic-chart"></canvas>
+        </article>
+        <article class="card chart-card">
+          <div class="card-header"><div><p>End-to-End Latency</p><span>Propagation + serialization + queue (ms)</span></div><strong class="status-pill" id="latency-status">Stable</strong></div>
+          <canvas id="latency-chart"></canvas>
+        </article>
+        <article class="card chart-card">
+          <div class="card-header"><div><p>Delivery vs. Loss Ratio</p><span>PDR (%) vs Packet Loss (%)</span></div></div>
+          <canvas id="delivery-chart"></canvas>
+        </article>
+        <article class="card events-card">
+          <div class="card-header"><div><p>Live Network &amp; Bridge Events</p><span>SimPy &amp; Cisco Packet Tracer log</span></div></div>
+          <div id="events-list" class="events-list"></div>
+        </article>
+      </div>
+
+      <article class="card status-strip">
+        <div><span class="status-orb"></span><div><small>Simulation Engine</small><strong id="simulation-status">Ready</strong></div></div>
+        <div><small>Active Optimal Path</small><strong id="active-route-banner">-</strong></div>
+        <div><small>Current Scenario</small><strong id="current-scenario">Normal Traffic</strong></div>
+        <div><small>SimPy Clock / Tick</small><strong id="dashboard-tick">0 (0 ms)</strong></div>
+      </article>
+    </section>
+
+    <section id="topology" class="page">
+      <div class="topology-layout">
+        <article class="card topology-panel">
+          <div class="card-header">
+            <div>
+              <p>Interactive Network Topology &amp; Live Packet Flow</p>
+              <span id="topology-route-summary">Optimal AI Route: calculating...</span>
+            </div>
+            <div class="toolbar">
+              <button class="secondary-button" id="preset-wan" title="Load 6-Router Cisco Enterprise WAN">Cisco WAN (6R)</button>
+              <button class="secondary-button" id="preset-isp" title="Load 8-Router ISP Dual-Ring">ISP Ring (8R)</button>
+              <button class="secondary-button" id="add-node">+ Router</button>
+              <button class="secondary-button" id="add-link">+ Link</button>
+              <button class="primary-button" id="quick-start-topology">&#9654; Run Live</button>
+            </div>
+          </div>
+          <div class="topology-canvas" id="topology-canvas">
+            <svg id="network-svg"></svg>
+            <div class="canvas-legend">
+              <span><i class="optimal-dot"></i>AI Optimal Path</span>
+              <span><i class="packet-legend-dot"></i>Data Packet</span>
+              <span><i class="ant-legend-dot"></i>Forward Ant (ACO)</span>
+              <span><i class="healthy"></i>Healthy</span>
+              <span><i class="high-load"></i>High Load</span>
+              <span><i class="congested"></i>Congested</span>
+              <span><i class="failed"></i>Failed</span>
+            </div>
+          </div>
+        </article>
+        <aside class="card inspector">
+          <div class="card-header"><div><p>Router &amp; Fault Inspector</p><span id="inspector-subtitle">Click any router to inspect or inject faults</span></div></div>
+          <div id="router-details" class="router-details">
+            <div class="empty-state"><div>&#9671;</div><p>Select a router node on the map to inspect ACO pheromones, Q-values, and trigger live router/link failures.</p></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section id="bridge" class="page">
+      <div class="bridge-status-grid">
+        <article class="card bridge-conn-card">
+          <div class="card-header">
+            <div>
+              <p>1. External Topology Bridge Agent (`bridge_agent.py`)</p>
+              <span>Watches `packet_tracer_workspace/configs/` &amp; writes live `.ios` routes</span>
+            </div>
+            <span class="status-pill muted-pill" id="agent-daemon-pill">Standby</span>
+          </div>
+          <p class="helper-text">Run <code>python bridge_agent.py</code> in a terminal to auto-sync exported Cisco Packet Tracer router configs in real time, or click Sync Now below.</p>
+          <div class="toolbar">
+            <button class="primary-button" id="sync-workspace-btn">&#8635; Sync Workspace Configs Now</button>
+            <button class="secondary-button" id="load-cisco-wan-bridge">Load Cisco 6-Router Lab</button>
+          </div>
+        </article>
+
+        <article class="card bridge-conn-card">
+          <div class="card-header">
+            <div>
+              <p>2. Cisco Packet Tracer Live Probe (`SBC-PT` / `Server-PT`)</p>
+              <span>Direct HTTP link from inside Packet Tracer via `RealHTTPClient`</span>
+            </div>
+            <span class="status-pill muted-pill" id="pt-probe-pill">Standby</span>
+          </div>
+          <p class="helper-text">Paste the generated Python probe inside any <b>Server-PT / PC-PT / SBC-PT</b> (<i>Programming &rarr; Empty Python</i>) in Cisco Packet Tracer for live two-way sync.</p>
+          <div class="toolbar">
+            <button class="secondary-button" id="copy-pt-probe-btn">Copy Packet Tracer Python Script</button>
+            <button class="secondary-button" id="download-pt-probe-btn">Download `pt_sbc_agent.py`</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="bridge-main-grid">
+        <article class="card bridge-box">
+          <div class="card-header">
+            <div>
+              <p>Import Network from Cisco Packet Tracer</p>
+              <span>Auto-discovers routers, subnets (`/30`), bandwidths, delays &amp; shutdown states</span>
+            </div>
+          </div>
+          <div class="form-grid single-col">
+            <label>Import Format
+              <select id="pt-import-mode">
+                <option value="ios">Cisco IOS `show running-config` (.cfg / .txt)</option>
+                <option value="cdp">Cisco `show cdp neighbors detail` CLI output</option>
+                <option value="json">Topology JSON</option>
+              </select>
+            </label>
+            <label>Upload Exported Router Config Files (`.cfg`, `.txt`, `.ios`)
+              <input type="file" id="pt-file-input" multiple accept=".cfg,.ios,.txt,.json">
+            </label>
+            <label>Or Paste Cisco IOS Configs / CDP Output Directly
+              <textarea id="pt-import-text" rows="8" placeholder="hostname R1&#10;interface GigabitEthernet0/0&#10; ip address 10.0.12.1 255.255.255.252&#10; bandwidth 1000000&#10; no shutdown&#10;!"></textarea>
+            </label>
+          </div>
+          <div class="toolbar top-gap">
+            <button class="primary-button" id="pt-import-submit">Import &amp; Build Topology</button>
+            <button class="secondary-button" id="pt-fill-sample">Fill Sample Cisco IOS Configs</button>
+          </div>
+        </article>
+
+        <article class="card bridge-box">
+          <div class="card-header">
+            <div>
+              <p>AI-Generated Cisco IOS Commands for Packet Tracer</p>
+              <span>Copy &amp; paste straight into Packet Tracer Router CLI</span>
+            </div>
+            <button class="secondary-button" id="refresh-ios-btn">&#8635; Refresh CLI</button>
+          </div>
+          <div class="form-grid">
+            <label>Select Router
+              <select id="ios-router-select"></select>
+            </label>
+            <label>Configuration Type
+              <select id="ios-config-mode">
+                <option value="ai_routes">AI Optimal Static Routes (`ip route ...`)</option>
+                <option value="full_setup">Full Router Interface &amp; IP Setup</option>
+              </select>
+            </label>
+          </div>
+          <pre id="ios-cli-output" class="code-box">Loading Cisco IOS configuration...</pre>
+          <div class="toolbar top-gap">
+            <button class="primary-button" id="copy-ios-btn">Copy IOS CLI Commands</button>
+            <button class="secondary-button" id="download-ios-btn">Download All `.ios` Routes</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="control" class="page">
+      <div class="control-layout">
+        <article class="card control-panel">
+          <div class="card-header"><div><p>SimPy Simulation &amp; Utility Function Control</p><span>Configure scenarios, traffic load, and Utility-Based Agent weights</span></div><span class="status-pill" id="control-status">Ready</span></div>
+          <div class="control-actions">
+            <button class="primary-button" id="start-sim"><span>&#9654;</span> Start</button>
+            <button class="secondary-button" id="pause-sim"><span>&#10074;&#10074;</span> Pause</button>
+            <button class="secondary-button" id="resume-sim"><span>&#9654;</span> Resume</button>
+            <button class="danger-button" id="stop-sim"><span>&#9632;</span> Stop</button>
+            <button class="secondary-button" id="reset-sim"><span>&#8634;</span> Reset</button>
+          </div>
+          <div class="formula-banner">
+            <code>Utility(path) = &alpha; &middot; (1 / Latency) + &beta; &middot; Bandwidth &minus; &gamma; &middot; PacketLoss</code>
+          </div>
+          <div class="form-grid">
+            <label>Simulation Scenario
+              <select id="scenario">
+                <option value="normal">Normal Network Traffic</option>
+                <option value="high_traffic">High Traffic Burst</option>
+                <option value="congestion">Heavy Buffer Congestion</option>
+                <option value="random_failure">Random Link Failure</option>
+                <option value="node_failure">Sudden Router Crash (Node Failure)</option>
+                <option value="multiple_failures">Multiple Link Failures</option>
+                <option value="dynamic">Dynamic Delay &amp; Load Shifts</option>
+              </select>
+            </label>
+            <label>Simulation Speed <output id="speed-output">1.00x</output>
+              <input id="speed" type="range" min="0.25" max="5" step="0.25" value="1">
+            </label>
+            <label>Number of Packets
+              <input id="packets" type="number" min="1" max="10000" value="500">
+            </label>
+            <label>Mesh Node Count (Default Mesh)
+              <input id="node-count" type="number" min="2" max="40" value="12">
+            </label>
+            <label>Traffic Intensity <output id="traffic-output">60%</output>
+              <input id="traffic" type="range" min="0" max="1" step="0.05" value="0.6">
+            </label>
+            <label>Channel Congestion Stress <output id="congestion-output">35%</output>
+              <input id="congestion" type="range" min="0" max="1" step="0.05" value="0.35">
+            </label>
+            <label>&alpha; — Latency Priority Weight <output id="alpha-output">1.20</output>
+              <input id="alpha-weight" type="range" min="0.1" max="4.0" step="0.1" value="1.2">
+            </label>
+            <label>&beta; — Bandwidth Priority Weight <output id="beta-output">1.00</output>
+              <input id="beta-weight" type="range" min="0.0" max="4.0" step="0.1" value="1.0">
+            </label>
+            <label>&gamma; — Packet Loss Penalty Weight <output id="gamma-output">1.60</output>
+              <input id="gamma-weight" type="range" min="0.1" max="4.0" step="0.1" value="1.6">
+            </label>
+            <label>Routing Algorithm Mode (Ablation)
+              <select id="routing-mode">
+                <option value="hybrid">Hybrid (ACO + Q-Routing + Utility)</option>
+                <option value="qrouting">Q-Routing Only</option>
+                <option value="aco">ACO Pheromone + Utility Only</option>
+              </select>
+            </label>
+            <label>&epsilon; — Exploration Rate <output id="epsilon-output">0.05</output>
+              <input id="epsilon-weight" type="range" min="0.0" max="0.5" step="0.01" value="0.05">
+            </label>
+            <label>OSPF LSA Reconvergence Delay (Ticks)
+              <input id="ospf-delay" type="number" min="0" max="50" value="10">
+            </label>
+            <label>Physics &amp; Queue Mode
+              <select id="fair-physics-mode">
+                <option value="fair_red">Fair Twin Physics + RED Active Queue</option>
+                <option value="fair_fifo">Fair Twin Physics + FIFO Tail-Drop</option>
+                <option value="legacy">Legacy Physics (Unfair Baseline)</option>
+              </select>
+            </label>
+          </div>
+        </article>
+        <article class="card endpoints-panel">
+          <div class="card-header"><div><p>Routing Endpoints</p><span>Select source &amp; destination routers</span></div></div>
+          <div class="endpoint-controls">
+            <label>Source Router<select id="source-node"></select></label>
+            <div class="route-arrow">&#8594;</div>
+            <label>Destination Router<select id="destination-node"></select></label>
+            <button class="primary-button" id="apply-endpoints">Apply Endpoints</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="agents" class="page">
+      <article class="card">
+        <div class="card-header"><div><p>Distributed Router Agent Monitor</p><span>Local PEAS state, Utility score, ACO pheromones &amp; Q-Routing tables</span></div><button class="secondary-button" id="refresh-agents">&#8635; Refresh</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Agent</th><th>Router</th><th>Loopback LAN</th><th>State</th><th>Best Next Hop</th><th>Hop Utility</th><th>Buffer Queue</th><th>Forwarded</th></tr></thead><tbody id="agents-table"></tbody></table></div>
+      </article>
+      <article class="card decision-log-card">
+        <div class="card-header"><div><p>Live Swarm Decision History</p><span>Path utility evaluations across simulation ticks</span></div></div>
+        <div id="decision-log" class="decision-log"></div>
+      </article>
+    </section>
+
+    <section id="analytics" class="page">
+      <div class="analytics-grid">
+        <article class="card metric-card"><small>Average End-to-End Latency</small><strong id="analytics-latency">0 ms</strong></article>
+        <article class="card metric-card"><small>Network Throughput</small><strong id="analytics-throughput">0 pkt/tick</strong></article>
+        <article class="card metric-card"><small>Packet Delivery Ratio</small><strong id="analytics-pdr">0%</strong></article>
+        <article class="card metric-card"><small>Packet Loss Rate</small><strong id="analytics-loss">0%</strong></article>
+        <article class="card metric-card"><small>Delay Jitter</small><strong id="analytics-jitter">0 ms</strong></article>
+        <article class="card metric-card"><small>Buffer Congestion Rate</small><strong id="analytics-congestion">0%</strong></article>
+        <article class="card metric-card"><small>Swarm Convergence</small><strong id="analytics-convergence">Pending</strong></article>
+        <article class="card metric-card"><small>Ant Exploration Overhead</small><strong id="analytics-overhead">0%</strong></article>
+      </div>
+      <article class="card chart-card analytics-chart"><div class="card-header"><div><p>Performance Timeline</p><span>PDR (%) &amp; End-to-End Latency (ms)</span></div></div><canvas id="analytics-chart"></canvas></article>
+      <div class="export-actions">
+        <button class="secondary-button" id="export-ios">Export Cisco IOS (`.ios`)</button>
+        <button class="secondary-button" id="export-csv">Export CSV</button>
+        <button class="primary-button" id="export-json">Export JSON</button>
+      </div>
+    </section>
+
+    <section id="comparison" class="page">
+      <article class="card chart-card comparison-chart">
+        <div class="card-header">
+          <div>
+            <p>AI Swarm Routing (ACO + Q-Routing + Utility) vs. Static OSPF / Dijkstra</p>
+            <span>Genuine parallel twin-packet simulation under identical traffic, queues, and link/router failures</span>
+          </div>
+          <div class="legend"><i class="cyan-dot"></i>AI Swarm &nbsp;&nbsp; <i class="purple-dot"></i>Static OSPF</div>
+        </div>
+        <canvas id="comparison-chart"></canvas>
+      </article>
+      <article class="card">
+        <div class="card-header"><div><p>Benchmark Evaluation Table</p><span>Real-time head-to-head metrics</span></div></div>
+        <div class="table-wrap"><table><thead><tr><th>QoS Metric</th><th>AI Swarm Agent (ACO + Q-Routing)</th><th>Static Dijkstra / OSPF</th><th>Advantage</th></tr></thead><tbody id="comparison-table"></tbody></table></div>
+      </article>
+    </section>
+
+    <section id="experiments" class="page">
+      <article class="card">
+        <div class="card-header"><div><p>Historical Experiments</p><span>Stored SQLite benchmark sessions</span></div><button class="primary-button" id="save-experiment">Save Current Experiment</button></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Name</th><th>Scenario</th><th>Created</th><th>AI PDR</th><th>AI Latency</th><th>Actions</th></tr></thead><tbody id="experiments-table"></tbody></table></div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal" id="link-modal" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="card-header"><div><p>Create Network Link</p><span>Configure link bandwidth, latency &amp; loss</span></div><button class="icon-button modal-close">&times;</button></div>
+      <div class="form-grid">
+        <label>Source<select id="link-source"></select></label>
+        <label>Target<select id="link-target"></select></label>
+        <label>Bandwidth (Mbps)<input id="link-bandwidth" type="number" value="1000" min="10"></label>
+        <label>Latency (ms)<input id="link-latency" type="number" value="5" min="0.5" step="0.5"></label>
+        <label>Packet Loss<input id="link-loss" type="number" value="0.01" min="0" max="1" step="0.005"></label>
+      </div>
+      <button class="primary-button modal-submit" id="create-link-submit">Create Link</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="/assets/js/app.js"></script>
+</body>
+</html>
